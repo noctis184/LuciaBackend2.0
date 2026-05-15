@@ -1,7 +1,6 @@
 package storeapp.view;
 
 import storeapp.domain.Customer;
-import storeapp.services.CustumerService;
 import storeapp.utils.CustomerFormValidation;
 import storeapp.domain.enums.CustomerTypeEnum;
 import storeapp.domain.enums.CustomerState;

@@ -1,20 +1,20 @@
 package storeapp.services;
 
 import storeapp.domain.Customer;
-import storeapp.repository.CustomerRepository;
+import storeapp.services.input.CustumerService;
+import storeapp.services.outputport.CustomerPersistencePort;
 import storeapp.utils.CustomerFormValidation;
-import storeapp.domain.enums.CustomerTypeEnum;
-import storeapp.domain.enums.CustomerState;
 
-import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
 
 public class CustumerServiceImpl implements CustumerService {
 
-    // Ahora vamos a comunicar las clases, para eso creamos una instancia
-    // de la capa inmediatamente anterior (repository)
-    private final CustomerRepository customerRepository;
+    Scanner sc = new Scanner(System.in);
 
-    public CustumerServiceImpl(CustomerRepository customerRepository) {
+    private final CustomerPersistencePort customerRepository;
+
+    public CustumerServiceImpl(CustomerPersistencePort customerRepository) {
         this.customerRepository = customerRepository;
     }
 
@@ -23,33 +23,36 @@ public class CustumerServiceImpl implements CustumerService {
 
         Customer customer = new Customer();
 
-        // Validar que el id sea un número entero y que no exista ya
-        int id;
-        while (true) {
-            id = CustomerFormValidation.validateInt("Ingrese el id del cliente");
-            if (customerRepository.existsById(id)) {
-                System.out.println("Error: ya existe un cliente con ese id, intente con otro");
-            } else {
-                break;
-            }
-        }
-        customer.setId(id);
+        customer.setId(CustomerFormValidation.validateInt("Ingrese el id del cliente"));
 
-        customer.setName(CustomerFormValidation.validateString("Ingrese el nombre del cliente"));
-        customer.setLastName(CustomerFormValidation.validateString("Ingrese el apellido del cliente"));
-        customer.setEmail(CustomerFormValidation.validateString("Ingrese el email del cliente"));
-        customer.setPassword(CustomerFormValidation.validateString("Ingrese el password del cliente"));
-        customer.setStatus(CustomerFormValidation.validateBoolean("Estado del cliente (true = activo / false = inactivo)"));
-        customer.setQuote(CustomerFormValidation.validatePositiveDouble("Ingrese el cupo del cliente"));
-        customer.setCustomerType(CustomerFormValidation.validateString("Ingrese el tipo de cliente"));
+        System.out.println("Ingrese el nombre del cliente");
+        String name = sc.nextLine();
+        customer.setName(name);
 
-        System.out.println("Cliente creado de forma exitosa");
+        System.out.println("Ingrese el apellido");
+        String lastName = sc.nextLine();
+        customer.setLastName(lastName);
+
+        System.out.println("Ingrese el email");
+        String email = sc.nextLine();
+        customer.setEmail(email);
+
+        System.out.println("Ingrese el password");
+        String password = sc.nextLine();
+        customer.setPassword(password);
+
+        System.out.println("Estado Cliente");
+        customer.setStatus(CustomerStateSelector.selectCustomerState());
+
+        System.out.println("Cupo");
+        double quote = sc.nextDouble();
+        customer.setQuote(quote);
+        sc.nextLine();
+
+        System.out.println("Tipo de Cliente");
+        customer.setCustomerType(CustomerTypeSelector.selectTypeCustomer());
+
         return customerRepository.saveCustomer(customer);
-    }
-
-    @Override
-    public List<Customer> getAllCustomers() {
-        return customerRepository.findAllCustomers();
     }
 
     @Override
@@ -58,53 +61,51 @@ public class CustumerServiceImpl implements CustumerService {
     }
 
     @Override
-    public Customer getCustomerByEmail(String email) {
-        return null;
+    public Optional<Customer> getCustomerByEmail(String email) {
+        return Optional.empty();
     }
 
     @Override
-    public Customer updateCustomer(Customer customer) {
-        return customerRepository.updateCustomer(customer);
+    public Customer updateCustomer(int id) {
+
+        Customer customer = customerRepository.findCustomerById(id);
+
+        if (customer != null && customer.getId() == id) {
+
+            System.out.println("Actualizar 1. id 2. Nombre 3. Apellido 4. Correo 5. Contraseña");
+            int option = CustomerFormValidation.validateInt("Opcion");
+
+            switch (option) {
+                case 1:
+                    customer.setId(CustomerFormValidation.validateInt("Actualizar id"));
+                    break;
+                case 2:
+                    customer.setName(CustomerFormValidation.validateString("Actualizar nombre"));
+                    break;
+                case 3:
+                    customer.setLastName(CustomerFormValidation.validateString("Actualizar Apellido"));
+                    break;
+                case 4:
+                    customer.setEmail(CustomerFormValidation.validateString("Actualizar Email"));
+                    break;
+                case 5:
+                    customer.setPassword(CustomerFormValidation.validateString("Actualizar contraseña"));
+                    break;
+                default:
+                    System.out.println("Seleccione una opcion");
+                    break;
+            }
+
+            customerRepository.updateCustomer(customer);
+        } else {
+            System.out.println("Cliente no encontrado");
+        }
+
+        return customer;
     }
 
     @Override
     public void deleteCustomer(int id) {
         customerRepository.deleteCustomer(id);
     }
-
-    @Override
-    public boolean existsById(int id) {
-        return customerRepository.existsById(id);
-    }
-
-    // Menú para seleccionar el estado del cliente
-    private boolean selectCustomerState() {
-        while (true) {
-            int option = CustomerFormValidation.validateInt(
-                    "Seleccione el estado del cliente:\n  1. Activo\n  2. Inactivo");
-            switch (option) {
-                case 1: return CustomerState.ACTIVE.getDescription();
-                case 2: return CustomerState.INACTIVE.getDescription();
-                default: System.out.println("Opción no válida, seleccione 1 o 2");
-            }
-        }
-    }
-
-    // Menú para seleccionar el tipo de cliente
-    private String selectCustomerType() {
-        while (true) {
-            int option = CustomerFormValidation.validateInt(
-                    "Seleccione el tipo de cliente:\n  1. Cliente Nuevo\n  2. Cliente Antiguo\n  3. Cliente en mora");
-            switch (option) {
-                case 1: return CustomerTypeEnum.NEW_CUSTOMER.getDescription();
-                case 2: return CustomerTypeEnum.OLD_CUSTOMER.getDescription();
-                case 3: return CustomerTypeEnum.BLOCKED.getDescription();
-                default: System.out.println("Opción no válida, seleccione 1, 2 o 3");
-            }
-        }
-    }
-
 }
-
-
-

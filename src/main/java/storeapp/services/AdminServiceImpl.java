@@ -1,15 +1,20 @@
 package storeapp.services;
 
 import storeapp.domain.Admin;
+import storeapp.domain.Customer;
+import storeapp.services.input.AdminService;
+import storeapp.services.input.CustumerAdminService;
+import storeapp.services.outputport.CustomerPersistencePort;
 
 import java.util.List;
 import java.util.Optional;
 
-public class AdminServiceImpl  implements AdminService {
+public class AdminServiceImpl implements AdminService, CustumerAdminService {
 
+    private final CustomerPersistencePort customerRepository;
 
-    public AdminServiceImpl(Admin admin) {
-
+    public AdminServiceImpl(Admin admin, CustomerPersistencePort customerRepository) {
+        this.customerRepository = customerRepository;
     }
 
     @Override
@@ -39,6 +44,16 @@ public class AdminServiceImpl  implements AdminService {
 
     @Override
     public void deleteAdmin(int id) {
+
+    }
+
+    @Override
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAllCustomers();
+    }
+
+    @Override
+    public void deleteCustomer(int id) {
 
     }
 }
