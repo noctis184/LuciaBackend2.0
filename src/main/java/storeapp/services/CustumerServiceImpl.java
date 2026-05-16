@@ -23,36 +23,35 @@ public class CustumerServiceImpl implements CustumerService {
 
         Customer customer = new Customer();
 
-        customer.setId(CustomerFormValidation.validateInt("Ingrese el id del cliente"));
+        int id;
+        do {
+            id = CustomerFormValidation.validateInt("Ingrese el id del cliente");
+            if (customerRepository.existsById(id)) {
+                System.out.println("El cliente con id " + id + " ya existe, intente con otro.");
+            }
+        } while (customerRepository.existsById(id));
 
-        System.out.println("Ingrese el nombre del cliente");
-        String name = sc.nextLine();
-        customer.setName(name);
-
-        System.out.println("Ingrese el apellido");
-        String lastName = sc.nextLine();
-        customer.setLastName(lastName);
-
-        System.out.println("Ingrese el email");
-        String email = sc.nextLine();
-        customer.setEmail(email);
-
-        System.out.println("Ingrese el password");
-        String password = sc.nextLine();
-        customer.setPassword(password);
+        customer.setId(id);
+        customer.setName(CustomerFormValidation.validateString("Ingrese el nombre del cliente"));
+        customer.setLastName(CustomerFormValidation.validateString("Ingrese el apellido"));
+        customer.setEmail(CustomerFormValidation.validateString("Ingrese el email"));
+        customer.setPassword(CustomerFormValidation.validateString("Ingrese el password"));
 
         System.out.println("Estado Cliente");
         customer.setStatus(CustomerStateSelector.selectCustomerState());
 
-        System.out.println("Cupo");
-        double quote = sc.nextDouble();
-        customer.setQuote(quote);
-        sc.nextLine();
+        customer.setQuote(CustomerFormValidation.validatePositiveDouble("Ingrese el cupo"));
 
         System.out.println("Tipo de Cliente");
         customer.setCustomerType(CustomerTypeSelector.selectTypeCustomer());
 
-        return customerRepository.saveCustomer(customer);
+        Customer saved = customerRepository.saveCustomer(customer);
+
+        if (saved != null) {
+            System.out.println("Cliente creado exitosamente!");
+        }
+
+        return saved;
     }
 
     @Override
